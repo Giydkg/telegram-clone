@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Telegram Clone - Современный мессенджер</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Экран авторизации -->
+    <div id="authScreen" class="auth-screen">
+        <div class="auth-container">
+            <div class="auth-logo">
+                <div class="logo-icon">🚀</div>
+                <h1>Telegram Clone</h1>
+                <p>Быстрый, безопасный, современный</p>
+            </div>
+            
+            <div class="auth-tabs">
+                <button class="auth-tab active" data-tab="login">Вход</button>
+                <button class="auth-tab" data-tab="register">Регистрация</button>
+            </div>
+            
+            <!-- Форма входа -->
+            <form id="loginForm" class="auth-form active">
+                <div class="input-group">
+                    <span class="input-icon">👤</span>
+                    <input type="text" placeholder="Имя пользователя или телефон" id="loginInput" required>
+                </div>
+                <div class="input-group">
+                    <span class="input-icon">🔒</span>
+                    <input type="password" placeholder="Пароль" id="loginPassword" required>
+                </div>
+                <button type="submit" class="auth-btn">Войти</button>
+            </form>
+            
+            <!-- Форма регистрации -->
+            <form id="registerForm" class="auth-form">
+                <div class="input-group">
+                    <span class="input-icon">👤</span>
+                    <input type="text" placeholder="Имя пользователя" id="regUsername" required autocomplete="off">
+                </div>
+                <div class="input-group">
+                    <span class="input-icon">📞</span>
+                    <input type="tel" placeholder="Номер телефона" id="regPhone" required autocomplete="off">
+                    <small class="input-hint">Пример: +7 123 456-78-90</small>
+                </div>
+                <div class="input-group">
+                    <span class="input-icon">🔒</span>
+                    <input type="password" placeholder="Пароль" id="regPassword" required>
+                </div>
+                <div class="input-group">
+                    <span class="input-icon">✓</span>
+                    <input type="password" placeholder="Подтвердите пароль" id="regConfirmPassword" required>
+                </div>
+                <button type="submit" class="auth-btn">Зарегистрироваться</button>
+            </form>
+            
+            <div id="authMessage" class="auth-message hidden"></div>
+        </div>
+    </div>
+    
+    <!-- Основное приложение -->
+    <div id="app" class="app-container hidden">
+        <!-- Левая панель -->
+        <aside id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <div class="user-info-mini" id="sidebarUserInfo">
+                    <div class="mini-avatar" id="sidebarAvatar">👤</div>
+                    <div class="mini-info">
+                        <span id="sidebarUsername">User</span>
+                        <span class="mini-status" id="sidebarStatus">online</span>
+                    </div>
+                </div>
+                <button class="close-sidebar" id="closeSidebar">✕</button>
+            </div>
+            
+            <!-- Поиск -->
+            <div class="search-container">
+                <input type="text" id="searchInput" placeholder="Поиск...">
+                <div id="searchResults" class="search-results hidden"></div>
+            </div>
+            
+            <!-- Список каналов -->
+            <div class="section">
+                <div class="section-header">
+                    <h3>📢 Каналы</h3>
+                    <button id="createChannelBtn" class="create-btn" title="Создать канал">+</button>
+                </div>
+                <div id="channelsList" class="channels-list"></div>
+            </div>
+            
+            <!-- Список пользователей -->
+            <div class="section">
+                <h3>👥 Контакты</h3>
+                <div id="usersList" class="users-list"></div>
+            </div>
+        </aside>
+        
+        <!-- Центральная область чата -->
+        <main class="chat-area">
+            <div class="chat-header">
+                <button class="menu-toggle" id="menuToggle">☰</button>
+                <div class="chat-info">
+                    <div class="chat-avatar" id="chatAvatar">💬</div>
+                    <div>
+                        <div id="currentChatTitle" class="chat-title">Выберите чат</div>
+                        <div id="currentChatStatus" class="chat-status"></div>
+                    </div>
+                </div>
+                <div class="chat-actions">
+                    <button id="leaveChannelBtn" class="leave-btn hidden">Выйти</button>
+                </div>
+            </div>
+            
+            <div id="messagesContainer" class="messages-container">
+                <div class="welcome-message">
+                    <div>✨ Добро пожаловать в Telegram Clone</div>
+                    <small>Выберите канал или контакт слева</small>
+                </div>
+            </div>
+            
+            <div class="typing-indicator hidden" id="typingIndicator">
+                <span>✍️</span> <span id="typingUserName">Кто-то</span> печатает...
+            </div>
+            
+            <div class="message-input-container">
+                <input type="text" id="messageInput" placeholder="Сообщение..." disabled>
+                <button id="sendBtn" disabled>➤</button>
+            </div>
+        </main>
+        
+        <!-- Правая панель профиля -->
+        <aside id="profilePanel" class="profile-panel hidden">
+            <div class="profile-panel-header">
+                <h3>Профиль</h3>
+                <button id="closeProfilePanel">✕</button>
+            </div>
+            <div class="profile-content">
+                <div class="profile-avatar-large" id="profileLargeAvatar">👤</div>
+                <div class="profile-name" id="profileDisplayName">Username</div>
+                <div class="profile-phone" id="profileDisplayPhone">📞 +7 XXX XXX XX-XX</div>
+                <div class="profile-status-badge" id="profileDisplayStatus">🟢 Онлайн</div>
+                <div class="profile-bio" id="profileDisplayBio">Нет информации</div>
+                
+                <div class="profile-stats">
+                    <div class="stat">
+                        <span class="stat-value" id="channelsCount">0</span>
+                        <span class="stat-label">Каналов</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-value" id="messagesCount">0</span>
+                        <span class="stat-label">Сообщений</span>
+                    </div>
+                </div>
+                
+                <button id="editProfilePanelBtn" class="edit-profile-btn-full">✎ Редактировать профиль</button>
+                <button id="logoutBtn" class="logout-btn">🚪 Выйти из аккаунта</button>
+            </div>
+        </aside>
+    </div>
+    
+    <!-- Модалка создания канала -->
+    <div id="createChannelModal" class="modal hidden">
+        <div class="modal-content">
+            <h3>📢 Создать канал</h3>
+            <div class="avatar-selector-mini">
+                <div class="avatar-option-mini selected" data-avatar="📢">📢</div>
+                <div class="avatar-option-mini" data-avatar="📰">📰</div>
+                <div class="avatar-option-mini" data-avatar="😂">😂</div>
+                <div class="avatar-option-mini" data-avatar="💎">💎</div>
+                <div class="avatar-option-mini" data-avatar="🎵">🎵</div>
+                <div class="avatar-option-mini" data-avatar="🎮">🎮</div>
+                <div class="avatar-option-mini" data-avatar="📚">📚</div>
+                <div class="avatar-option-mini" data-avatar="🍕">🍕</div>
+                <div class="avatar-option-mini" data-avatar="⚽">⚽</div>
+                <div class="avatar-option-mini" data-avatar="🎨">🎨</div>
+            </div>
+            <input type="text" id="channelName" placeholder="Название канала" maxlength="30">
+            <textarea id="channelDesc" placeholder="Описание канала (необязательно)" rows="2" maxlength="200"></textarea>
+            <div class="modal-buttons">
+                <button id="confirmCreateChannel" class="btn-primary">Создать</button>
+                <button id="cancelCreateChannel" class="btn-secondary">Отмена</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Модалка редактирования профиля -->
+    <div id="editProfileModal" class="modal hidden">
+        <div class="modal-content">
+            <h3>✎ Редактировать профиль</h3>
+            <div class="avatar-selector">
+                <div class="avatar-option" data-avatar="👨">👨</div>
+                <div class="avatar-option" data-avatar="👩">👩</div>
+                <div class="avatar-option" data-avatar="🧑">🧑</div>
+                <div class="avatar-option" data-avatar="👤">👤</div>
+                <div class="avatar-option" data-avatar="🦸">🦸</div>
+                <div class="avatar-option" data-avatar="🤖">🤖</div>
+                <div class="avatar-option" data-avatar="🐱">🐱</div>
+                <div class="avatar-option" data-avatar="🐶">🐶</div>
+                <div class="avatar-option" data-avatar="🦊">🦊</div>
+                <div class="avatar-option" data-avatar="🐼">🐼</div>
+                <div class="avatar-option" data-avatar="🌟">🌟</div>
+                <div class="avatar-option" data-avatar="⭐">⭐</div>
+            </div>
+            <textarea id="editBio" placeholder="О себе" rows="3" maxlength="200"></textarea>
+            <select id="editStatus">
+                <option value="online">🟢 Онлайн</option>
+                <option value="away">🌙 Отошел</option>
+                <option value="busy">🔴 Занят</option>
+            </select>
+            <div class="modal-buttons">
+                <button id="saveProfileBtn" class="btn-primary">Сохранить</button>
+                <button id="closeEditModalBtn" class="btn-secondary">Отмена</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
